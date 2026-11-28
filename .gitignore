@@ -1,0 +1,7 @@
+# Real details never get committed
+config.local.js
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # lets you re-run from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Writes your private details into the built site only.
+      # The repository itself never contains them.
+      - name: Inject private config
+        env:
+          SITE_CONFIG: ${{ secrets.SITE_CONFIG }}
+        run: |
+          if [ -n "$SITE_CONFIG" ]; then
+            printf '%s' "$SITE_CONFIG" > config.local.js
+          else
+            echo "SITE_CONFIG secret not set - deploying public sample data."
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
